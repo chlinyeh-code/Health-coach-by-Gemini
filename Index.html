@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0f766e">
+<meta name="mobile-web-app-capable" content="yes">
+<title>專屬三合一健康教練</title>
+<style>
+:root {
+  --primary: #0f766e;
+  --primary-light: #ccfbf1;
+  --primary-dark: #115e59;
+  --accent: #f59e0b;
+  --bg: #f8fafc;
+  --card: #ffffff;
+  --text: #1e293b;
+  --muted: #64748b;
+  --border: #e2e8f0;
+  --success: #10b981;
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  padding-bottom: 40px;
+  line-height: 1.5;
+}
+header {
+  background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+  color: white;
+  padding: 20px 16px 16px;
+  border-bottom-left-radius: 20px;
+  border-bottom-right-radius: 20px;
+  box-shadow: 0 4px 12px rgba(15, 118, 110, 0.2);
+}
+.header-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+h1 { font-size: 1.25rem; margin: 0; font-weight: 700; }
+.date-badge {
+  background: rgba(255,255,255,0.2);
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 500;
+}
+.streak-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: rgba(0,0,0,0.15);
+  padding: 10px 14px;
+  border-radius: 12px;
+  font-size: 0.88rem;
+}
+.container { max-width: 600px; margin: 0 auto; padding: 14px; }
+.card {
+  background: var(--card);
+  border-radius: 16px;
+  padding: 16px;
+  margin-bottom: 16px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  border: 1px solid var(--border);
+}
+.card-title {
+  font-size: 1.05rem;
+  font-weight: 700;
+  margin: 0 0 12px 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.check-item {
+  display: flex;
+  align-items: center;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  margin-bottom: 8px;
+  cursor: pointer;
+  transition: all 0.2s;
+  background: #fff;
+}
+.check-item.done {
+  background: #f0fdf4;
+  border-color: #86efac;
+  color: #166534;
+}
+.check-item input[type="checkbox"] {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--success);
+  margin-right: 12px;
+  flex-shrink: 0;
+}
+.check-label { flex: 1; font-size: 0.92rem; font-weight: 500; }
+.check-item.done .check-label { text-decoration: line-through; opacity: 0.8; }
+.tag {
+  font-size: 0.72rem;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: var(--primary-light);
+  color: var(--primary-dark);
+  font-weight: 600;
+  margin-left: 6px;
+}
+.tabs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  background: #e2e8f0;
+  padding: 4px;
+  border-radius: 14px;
+  margin-bottom: 16px;
+}
+.tab-btn {
+  border: none;
+  background: transparent;
+  padding: 10px 4px;
+  border-radius: 10px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--muted);
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.tab-btn.active {
+  background: white;
+  color: var(--primary);
+  box-shadow: 0 2px 4px rgba(0,0,0,0.08);
+}
+.tab-panel { display: none; }
+.tab-panel.active { display: block; }
+.tool-box {
+  background: linear-gradient(180deg, #f0fdfa 0%, #ffffff 100%);
+  border: 1.5px solid #99f6e4;
+  border-radius: 16px;
+  padding: 16px;
+  text-align: center;
+  margin-bottom: 16px;
+}
+.timer-display {
+  font-size: 2.6rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: var(--primary-dark);
+  margin: 8px 0;
+}
+.btn-group {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-top: 10px;
+}
+.btn {
+  border: none;
+  padding: 10px 18px;
+  border-radius: 10px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.1s;
+}
+.btn:active { transform: scale(0.97); }
+.btn-primary { background: var(--primary); color: white; }
+.btn-outline { background: white; border: 1px solid #cbd5e1; color: var(--text); }
+.btn-sm { padding: 6px 12px; font-size: 0.8rem; }
+.breath-wrapper {
+  height: 170px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  margin: 10px 0;
+}
+.breath-circle {
+  width: 90px;
+  height: 90px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #2dd4bf, #0f766e);
+  color: white;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  box-shadow: 0 0 20px rgba(15, 118, 110, 0.3);
+  transition: transform 1s linear, background 0.5s ease;
+}
+.breath-guide-text {
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--primary-dark);
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 8px;
+}
+.ex-item {
+  border-bottom: 1px solid var(--border);
+  padding: 14px 0;
+}
+.ex-item:last-child { border-bottom: none; padding-bottom: 0; }
+.ex-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+.ex-name { font-weight: 700; font-size: 1rem; color: var(--text); }
+.ex-sets {
+  background: #fef3c7;
+  color: #92400e;
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 8px;
+  white-space: nowrap;
+}
+.ex-tip {
+  font-size: 0.86rem;
+  color: #475569;
+  background: #f1f5f9;
+  padding: 8px 12px;
+  border-radius: 10px;
+  margin: 8px 0;
+}
+.yt-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: #dc2626;
+  text-decoration: none;
+  background: #fef2f2;
+  padding: 6px 12px;
+  border-radius: 8px;
+  border: 1px solid #fecaca;
+}
+.alert-box {
+  background: #fffbeb;
+  border-left: 4px solid var(--accent);
+  padding: 12px;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  color: #78350f;
+  margin-top: 12px;
+}
+.reset-note {
+  text-align: center;
+  font-size: 0.76rem;
+  color: var(--muted);
+  margin-top: 16px;
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-top">
+    <h1>🌿 專屬三合一健康教練</h1>
+    <span class="date-badge" id="todayDate">--/--</span>
+  </div>
+  <div class="streak-bar">
+    <span>今日完成進度：<strong id="progressText">0 / 4</strong></span>
+    <span>已達標天數：<strong id="streakCount">0</strong> 天</span>
+  </div>
+</header>
+
+<div class="container">
+  <div class="card">
+    <div class="card-title">✅ 今日打卡清單（每日零點自動更新）</div>
+    <label class="check-item" id="row-lunch">
+      <input type="checkbox" onchange="toggleTask('lunch', this.checked)">
+      <span class="check-label">午餐後 15 分鐘微快走 / 墊腳尖</span>
+      <span class="tag">控糖</span>
+    </label>
+    <label class="check-item" id="row-dinner">
+      <input type="checkbox" onchange="toggleTask('dinner', this.checked)">
+      <span class="check-label">晚餐後 15 分鐘散步 / 椅背半蹲</span>
+      <span class="tag">控糖</span>
+    </label>
+    <label class="check-item" id="row-pelvic">
+      <input type="checkbox" onchange="toggleTask('pelvic', this.checked)">
+      <span class="check-label">睡前 4-6 呼吸凱格爾 ＋ 骨盆核心</span>
+      <span class="tag">備孕修復</span>
+    </label>
+    <label class="check-item" id="row-back">
+      <input type="checkbox" onchange="toggleTask('back', this.checked)">
+      <span class="check-label">薄背彈力繩訓練（每週 3～4 次）</span>
+      <span class="tag">體態</span>
+    </label>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('sugar', this)">🍚 午晚餐控糖</button>
+    <button class="tab-btn" onclick="switchTab('pelvic', this)">🤰 備孕骨盆肌</button>
+    <button class="tab-btn" onclick="switchTab('back', this)">🧘‍♀️ 薄背體態</button>
+  </div>
+
+  <div id="tab-sugar" class="tab-panel active">
+    <div class="tool-box">
+      <div style="font-weight:700; color:var(--primary-dark);">⏱️ 餐後控糖倒數計時器</div>
+      <div class="timer-display" id="mealTimerDisplay">15:00</div>
+      <div class="btn-group">
+        <button class="btn btn-outline btn-sm" onclick="setMealTimer(10)">設為 10 分鐘</button>
+        <button class="btn btn-outline btn-sm" onclick="setMealTimer(15)">設為 15 分鐘</button>
+      </div>
+      <div class="btn-group">
+        <button class="btn btn-primary" id="mealStartBtn" onclick="toggleMealTimer()">開始計時</button>
+        <button class="btn btn-outline" onclick="resetMealTimer()">重設</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">午、晚餐後 15～30 分鐘內執行</div>
+      <div class="ex-item">
+        <div class="ex-header">
+          <span class="ex-name">選項 A（首選）：微快走 / 室內超慢走</span>
+          <span class="ex-sets">10～15 分鐘</span>
+        </div>
+        <div class="ex-tip">💡 步伐比平常散步稍快，達到「身體微熱、呼吸順暢可聊天」即可。下雨天可在客廳原地超慢走。</div>
+      </div>
+      <div class="ex-item">
+        <div class="ex-header">
+          <span class="ex-name">選項 B（居家大肌群）：椅背半蹲 ＋ 扶牆墊腳尖</span>
+          <span class="ex-sets">各 2 組</span>
+        </div>
+        <div class="ex-tip">💡 <strong>扶椅背半蹲</strong>（12～15次×2組）：臀部輕觸椅面即站起，全程不憋氣。<br>💡 <strong>扶牆墊腳尖</strong>（20次×2組）：啟動比目魚肌吸糖，對子宮零壓力。</div>
+      </div>
+      <div class="alert-box">
+        <strong>🥗 控糖加乘與植入提醒：</strong><br>
+        1. 進食順序：<strong>蔬菜 ➔ 蛋白質 ➔ 最後吃澱粉</strong>，切勿空腹運動。<br>
+        2. <strong>胚胎植入後前 3 天：</strong>改為「慢速散步 10 分鐘」，暫停快走與半蹲。
+      </div>
+    </div>
+  </div>
+
+  <div id="tab-pelvic" class="tab-panel">
+    <div class="tool-box">
+      <div style="font-weight:700; color:var(--primary-dark);">🌬️ 4 秒吸氣 / 6 秒吐氣 節拍引導器</div>
+      <div class="breath-wrapper">
+        <div class="breath-circle" id="breathCircle">
+          <span id="breathPhase" style="font-size:1.1rem;">準備</span>
+          <span id="breathSec" style="font-size:1.4rem;">--</span>
+        </div>
+      </div>
+      <div class="breath-guide-text" id="breathGuide">點擊下方開始，跟著圓圈放大吸氣、縮小吐氣</div>
+      <div style="font-size:0.85rem; margin-top:6px; color:var(--muted);">已完成循環：<strong id="breathCycles">0</strong> / 10 次</div>
+      <div class="btn-group">
+        <button class="btn btn-primary" id="breathStartBtn" onclick="toggleBreath()">開始呼吸引導</button>
+        <button class="btn btn-outline" onclick="resetBreath()">歸零</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">睡前修復三招（改善漏尿與小腹前凸）</div>
+      <div class="ex-item">
+        <div class="ex-header">
+          <span class="ex-name">1. 360度呼吸 ＋ 凱格爾運動</span>
+          <span class="ex-sets">8～10次 × 2組</span>
+        </div>
+        <div class="ex-tip">💡 <strong>吸氣 4 秒：</strong>肋骨向兩側擴張、骨盆底肌完全放鬆。<br>💡 <strong>吐氣 6 秒：</strong>輕輕上提陰道與尿道（不夾屁股與大腿）、下腹自然內收。</div>
+        <a class="yt-link" href="https://www.youtube.com/results?search_query=骨盆底肌+360度呼吸+凱格爾運動" target="_blank">▶ 觀看 360度呼吸凱格爾示範影片</a>
+      </div>
+      <div class="ex-item">
+        <div class="ex-header">
+          <span class="ex-name">2. 仰臥屈膝單腳滑行 (Heel Slides)</span>
+          <span class="ex-sets">左右共10次 × 2組</span>
+        </div>
+        <div class="ex-tip">💡 雙手放骨盆兩側確認不晃動，吐氣微收下腹並將單腳腳跟貼墊往前滑出；若腰部拱起或肚子頂出山丘即停下並吸氣收回。</div>
+      </div>
+      <div class="ex-item">
+        <div class="ex-header">
+          <span class="ex-name">3. 仰臥臀橋 (Glute Bridge)</span>
+          <span class="ex-sets">12次 × 2組</span>
+        </div>
+        <div class="ex-tip">💡 腳跟踩地推起臀部，頂峰停留 2 秒（肩、髖、膝呈直線），避免過度挺腰頂出肋骨。</div>
+      </div>
+      <div class="alert-box">
+        <strong>⚠️ 胚胎植入前後安全提示：</strong><br>
+        避開傳統捲腹、棒式與重訓憋氣。植入後前 2～3 天可單獨在床上做第 1 招呼吸練習，待醫師確認穩定後再恢復滑腿與臀橋。
+      </div>
+    </div>
+  </div>
+
+  <div id="tab-back" class="tab-panel">
+    <div class="tool-box">
+      <div style="font-weight:700; color:var(--primary-dark);">⏳ 組間休息 30 秒計時器</div>
+      <div class="timer-display" id="restTimerDisplay">00:30</div>
+      <div class="btn-group">
+        <button class="btn btn-primary" id="restStartBtn" onclick="toggleRestTimer()">開始休息倒數</button>
+        <button class="btn btn-outline" onclick="resetRestTimer()">重設 30 秒</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">每週 3～4 次（建議接在晚餐散步後）</div>
+      <div class="ex-item">
+        <div class="ex-header">
+          <span class="ex-name">1. 門框胸肌伸展</span>
+          <span class="ex-sets">左右各30秒 × 2組</span>
+        </div>
+        <div class="ex-tip">💡 手肘呈 90 度貼門框，肩膀下沉不聳肩，身體微前傾拉開胸口緊繃。</div>
+        <a class="yt-link" href="https://www.youtube.com/results?search_query=chapteronefitnesshk+門框伸展+胸大肌" target="_blank">▶ 觀看門框伸展教學</a>
+      </div>
+      <div class="ex-item">
+        <div class="ex-header">
+          <span class="ex-name">2. 靠牆天使 (Wall Angels)</span>
+          <span class="ex-sets">10次 × 2組</span>
+        </div>
+        <div class="ex-tip">💡 腳跟離牆一腳掌，下背與肋骨貼牆不拱腰；上推 3 秒、下拉 3 秒，滑行到不聳肩的最高點即可。</div>
+        <a class="yt-link" href="https://www.youtube.com/results?search_query=生生優動+改善駝背圓肩烏龜背+靠牆3招" target="_blank">▶ 觀看靠牆天使完整示範</a>
+      </div>
+      <div class="ex-item">
+        <div class="ex-header">
+          <span class="ex-name">3. 有手把彈力繩坐姿划船</span>
+          <span class="ex-sets">15次 × 3組</span>
+        </div>
+        <div class="ex-tip">💡 <strong>坐姿選擇：</strong>推薦坐瑜珈墊雙腿伸直踩足弓最穩；若腿後側緊改坐無輪椅子前緣，務必勾起腳尖防滑脫。<br>💡 先沉肩夾背再拉動，手肘貼近身體往腰際拉，頂峰夾緊 2 秒。</div>
+        <a class="yt-link" href="https://www.youtube.com/results?search_query=FunSport+坐著划也能練背+彈力帶雙手划船教學" target="_blank">▶ 觀看純練背坐姿划船教學</a>
+      </div>
+      <div class="ex-item">
+        <div class="ex-header">
+          <span class="ex-name">4. 有手把彈力繩俯身划船</span>
+          <span class="ex-sets">12～15次 × 3組</span>
+        </div>
+        <div class="ex-tip">💡 上半身前傾 45 度背打直，沿大腿兩側斜往肚臍方向拉，手肘高度不超過肩膀，避開下背代償。</div>
+        <a class="yt-link" href="https://www.youtube.com/results?search_query=悠健身+俯身划船+悠閒居家練" target="_blank">▶ 觀看俯身划船重點教學</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="reset-note">資料儲存在本機瀏覽器，跨日開啟將自動重置今日打卡狀態<br>This is for informational purposes only. For medical advice or diagnosis, consult a professional. AI responses may include mistakes.</div>
+</div>
+
+<script>
+const STORAGE_KEY = 'personal_health_coach_v1';
+
+function getTodayStr() {
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, '0');
+  const d = String(now.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
+function loadState() {
+  const today = getTodayStr();
+  let state = {
+    date: today,
+    tasks: { lunch: false, dinner: false, pelvic: false, back: false },
+    completedDays: []
+  };
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+    if (saved) {
+      state.completedDays = Array.isArray(saved.completedDays) ? saved.completedDays : [];
+      if (saved.date === today && saved.tasks) {
+        state.tasks = { ...state.tasks, ...saved.tasks };
+      } else {
+        state.date = today;
+        saveState(state);
+      }
+    } else {
+      saveState(state);
+    }
+  } catch (e) {}
+  return state;
+}
+
+function saveState(state) {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch (e) {}
+}
+
+let appState = loadState();
+
+function renderChecklist() {
+  const today = getTodayStr();
+  if (appState.date !== today) {
+    appState = loadState();
+  }
+  document.getElementById('todayDate').textContent = today.slice(5).replace('-', '/');
+  let doneCount = 0;
+  ['lunch', 'dinner', 'pelvic', 'back'].forEach(key => {
+    const checked = !!appState.tasks[key];
+    if (checked) doneCount++;
+    const row = document.getElementById(`row-${key}`);
+    const cb = row.querySelector('input');
+    cb.checked = checked;
+    row.classList.toggle('done', checked);
+  });
+  document.getElementById('progressText').textContent = `${doneCount} / 4`;
+
+  const isQualified = appState.tasks.lunch && appState.tasks.dinner && appState.tasks.pelvic;
+  const idx = appState.completedDays.indexOf(today);
+  if (isQualified && idx === -1) {
+    appState.completedDays.push(today);
+    saveState(appState);
+  } else if (!isQualified && idx !== -1) {
+    appState.completedDays.splice(idx, 1);
+    saveState(appState);
+  }
+  document.getElementById('streakCount').textContent = appState.completedDays.length;
+}
+
+function toggleTask(key, checked) {
+  appState.tasks[key] = checked;
+  saveState(appState);
+  renderChecklist();
+}
+
+function switchTab(tabId, btn) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById(`tab-${tabId}`).classList.add('active');
+}
+
+let mealDuration = 15 * 60;
+let mealRemaining = mealDuration;
+let mealInterval = null;
+
+function updateMealDisplay() {
+  const m = String(Math.floor(mealRemaining / 60)).padStart(2, '0');
+  const s = String(mealRemaining % 60).padStart(2, '0');
+  document.getElementById('mealTimerDisplay').textContent = `${m}:${s}`;
+}
+
+function setMealTimer(mins) {
+  clearInterval(mealInterval);
+  mealInterval = null;
+  document.getElementById('mealStartBtn').textContent = '開始計時';
+  mealDuration = mins * 60;
+  mealRemaining = mealDuration;
+  updateMealDisplay();
+}
+
+function toggleMealTimer() {
+  const btn = document.getElementById('mealStartBtn');
+  if (mealInterval) {
+    clearInterval(mealInterval);
+    mealInterval = null;
+    btn.textContent = '繼續計時';
+  } else {
+    if (mealRemaining <= 0) mealRemaining = mealDuration;
+    btn.textContent = '暫停';
+    mealInterval = setInterval(() => {
+      mealRemaining--;
+      updateMealDisplay();
+      if (mealRemaining <= 0) {
+        clearInterval(mealInterval);
+        mealInterval = null;
+        btn.textContent = '完成！';
+        if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
+      }
+    }, 1000);
+  }
+}
+
+function resetMealTimer() {
+  clearInterval(mealInterval);
+  mealInterval = null;
+  mealRemaining = mealDuration;
+  document.getElementById('mealStartBtn').textContent = '開始計時';
+  updateMealDisplay();
+}
+
+let breathInterval = null;
+let breathRunning = false;
+let breathStep = 0;
+let cycleCount = 0;
+
+function renderBreathStep() {
+  const circle = document.getElementById('breathCircle');
+  const phaseEl = document.getElementById('breathPhase');
+  const secEl = document.getElementById('breathSec');
+  const guideEl = document.getElementById('breathGuide');
+
+  if (breathStep < 4) {
+    const remain = 4 - breathStep;
+    phaseEl.textContent = '吸氣';
+    secEl.textContent = remain;
+    circle.style.transform = 'scale(1.45)';
+    circle.style.background = 'radial-gradient(circle, #5eead4, #0d9488)';
+    guideEl.textContent = '鼻吸 4 秒：肋骨向兩側擴張，骨盆底肌完全放鬆';
+  } else {
+    const remain = 10 - breathStep;
+    phaseEl.textContent = '吐氣';
+    secEl.textContent = remain;
+    circle.style.transform = 'scale(0.95)';
+    circle.style.background = 'radial-gradient(circle, #2dd4bf, #115e59)';
+    guideEl.textContent = '嘴吐 6 秒：輕提陰道與尿道，下腹自然往內收';
+  }
+}
+
+function toggleBreath() {
+  const btn = document.getElementById('breathStartBtn');
+  if (breathRunning) {
+    clearInterval(breathInterval);
+    breathRunning = false;
+    btn.textContent = '繼續呼吸引導';
+  } else {
+    breathRunning = true;
+    btn.textContent = '暫停';
+    renderBreathStep();
+    breathInterval = setInterval(() => {
+      breathStep++;
+      if (breathStep >= 10) {
+        breathStep = 0;
+        cycleCount++;
+        document.getElementById('breathCycles').textContent = cycleCount;
+      }
+      renderBreathStep();
+    }, 1000);
+  }
+}
+
+function resetBreath() {
+  clearInterval(breathInterval);
+  breathRunning = false;
+  breathStep = 0;
+  cycleCount = 0;
+  document.getElementById('breathCycles').textContent = '0';
+  document.getElementById('breathStartBtn').textContent = '開始呼吸引導';
+  const circle = document.getElementById('breathCircle');
+  circle.style.transform = 'scale(1)';
+  document.getElementById('breathPhase').textContent = '準備';
+  document.getElementById('breathSec').textContent = '--';
+  document.getElementById('breathGuide').textContent = '點擊下方開始，跟著圓圈放大吸氣、縮小吐氣';
+}
+
+let restRemaining = 30;
+let restInterval = null;
+
+function updateRestDisplay() {
+  document.getElementById('restTimerDisplay').textContent = `00:${String(restRemaining).padStart(2, '0')}`;
+}
+
+function toggleRestTimer() {
+  const btn = document.getElementById('restStartBtn');
+  if (restInterval) {
+    clearInterval(restInterval);
+    restInterval = null;
+    btn.textContent = '繼續';
+  } else {
+    if (restRemaining <= 0) restRemaining = 30;
+    btn.textContent = '暫停';
+    restInterval = setInterval(() => {
+      restRemaining--;
+      updateRestDisplay();
+      if (restRemaining <= 0) {
+        clearInterval(restInterval);
+        restInterval = null;
+        btn.textContent = '下一組開始！';
+        if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
+      }
+    }, 1000);
+  }
+}
+
+function resetRestTimer() {
+  clearInterval(restInterval);
+  restInterval = null;
+  restRemaining = 30;
+  document.getElementById('restStartBtn').textContent = '開始休息倒數';
+  updateRestDisplay();
+}
+
+renderChecklist();
+setInterval(renderChecklist, 60000);
+</script>
+</body>
+</html>
